@@ -67,6 +67,16 @@ class Setup:
     tf_entry: str
     tf_htf: str
     htf_bias: str
+    level: float | None = None       # swept swing (smc) or rejected S/R level (sr)
+    level_kind: str = ""             # swept_low | swept_high | support | resistance
+    atr: float = 0.0
+    setup_time: object = None        # timestamp of the sweep / rejection candle (dedupe key)
+
+    @property
+    def setup_key(self) -> str:
+        """Stable id so one setup is evaluated and logged once, not every hour it stays visible."""
+        t = self.setup_time.isoformat() if hasattr(self.setup_time, "isoformat") else str(self.setup_time)
+        return f"{self.symbol}|{self.side}|{self.tf_entry}|{self.level_kind}|{t}"
 
     @property
     def risk(self) -> float:

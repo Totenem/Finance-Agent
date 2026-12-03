@@ -8,6 +8,7 @@ from apscheduler.triggers.cron import CronTrigger
 
 from .engine import Engine
 from .logging_setup import log_error
+from .sessions import NY, parse_times
 
 log = logging.getLogger(__name__)
 
@@ -35,7 +36,13 @@ def build_scheduler(engine: Engine) -> BlockingScheduler:
     sched.add_job(_safe(engine, "recap", engine.recap_job), CronTrigger(hour=int(h), minute=int(m)), id="recap")
     sched.add_job(_safe(engine, "heartbeat", engine.heartbeat_job), CronTrigger(hour=6, minute=0), id="heartbeat")
     sched.add_job(_safe(engine, "scan", engine.scan_job), CronTrigger(minute=1), id="scan")  # just after each 1h close
+    for i, t in enumerate(parse_times(s.flatten_times)):   # time-stop, NY clock, weekdays
+        sched.add_job(_safe(engine, "flatten", engine.flatten_job),
+                      CronTrigger(day_of_week="mon-fri", hour=t.hour, minute=t.minute, timezone=NY), id=f"flatten{i}")
     sched.add_job(_safe(engine, "monitor", engine.monitor_job), CronTrigger(minute="*/5"), id="monitor")
+    sched.add_job(_safe(engine, "followup", engine.followup_job), CronTrigger(minute="*/15"), id="followup")
+    sched.add_job(_safe(engine, "weekly_report", engine.report_job, "week"),
+                  CronTrigger(day_of_week="mon", hour=8, minute=0), id="weekly_report")
     sched.add_job(lambda: engine.store.set_kv("last_tick", datetime.now(timezone.utc).isoformat()),
                   "interval", seconds=60, id="tick")
     return sched

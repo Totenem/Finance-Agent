@@ -50,6 +50,32 @@ CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
 """
 
 
+SCHEMA_VERSION = "2"
+
+# Shared market/catalyst/technical context captured for BOTH taken trades and skipped setups.
+CONTEXT_COLS = {
+    "rules_version": "TEXT", "session": "TEXT", "regime": "TEXT",
+    "btc_trend": "TEXT", "btc_ret_1h": "REAL", "btc_structure_break": "INTEGER",
+    "catalyst_headline": "TEXT", "catalyst_source": "TEXT", "catalyst_ts": "TEXT", "news_age_min": "REAL",
+    "llm_sentiment": "REAL", "headlines_json": "TEXT",
+    "level_price": "REAL", "level_kind": "TEXT", "level_dist_atr": "REAL",
+    "px_at_news": "REAL", "level_dist_at_news_atr": "REAL", "atr_at_entry": "REAL",
+    "sl_dist_pct": "REAL", "tp_dist_pct": "REAL",
+}
+TRADE_COLS = {
+    **CONTEXT_COLS,
+    "intended_entry": "REAL", "slippage_bps": "REAL", "spread_bps_entry": "REAL", "exit_slippage_bps": "REAL",
+}
+SIGNAL_COLS = {
+    **CONTEXT_COLS,
+    "setup_key": "TEXT", "setup_time": "TEXT",
+    # missed-trade follow-up: what would have happened 1h / 4h later
+    "px_1h": "REAL", "px_4h": "REAL", "hyp_r_1h": "REAL", "hyp_r_4h": "REAL",
+    "hyp_mfe_r": "REAL", "hyp_mae_r": "REAL", "hyp_result": "TEXT",
+    "followup_1h_done": "INTEGER DEFAULT 0", "followup_4h_done": "INTEGER DEFAULT 0",
+}
+
+
 class Store:
     def __init__(self, path: str):
         if path != ":memory:":
@@ -58,6 +84,19 @@ class Store:
         self._conn = sqlite3.connect(path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(SCHEMA)
+        self.migrate()
+
+    def migrate(self) -> None:
+        """Additive, idempotent migration: safe on a fresh DB and on an existing v1 DB (no data loss)."""
+        for table, cols in (("trades", TRADE_COLS), ("signals", SIGNAL_COLS)):
+            have = {r[1] for r in self._conn.execute(f"PRAGMA table_info({table})")}
+            for name, typ in cols.items():
+                if name not in have:
+                    self._conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {typ}")
+        self._conn.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_signals_setup ON signals(setup_key) WHERE setup_key IS NOT NULL")
+        self._conn.commit()
+        self.set_kv("schema_version", SCHEMA_VERSION)
 
     @contextmanager
     def tx(self) -> Iterator[sqlite3.Connection]:

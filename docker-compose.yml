@@ -7,9 +7,11 @@ services:
     environment:
       DB_PATH: /app/data/finagent.db
       EXPORT_DIR: /app/exports
+      REPORT_DIR: /app/reports
     volumes:
       - ./data:/app/data
       - ./exports:/app/exports
+      - ./reports:/app/reports
 
   # docker compose run --rm test
   test:

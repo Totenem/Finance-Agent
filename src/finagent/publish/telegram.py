@@ -16,6 +16,7 @@ COMMANDS = [
     ("week", "This week's stats"),
     ("month", "This month's stats"),
     ("stats", "Full dashboard (today/week/month/all-time)"),
+    ("report", "Build this week's markdown report (private) and show the headline numbers"),
     ("help", "List commands"),
 ]
 

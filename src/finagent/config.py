@@ -6,6 +6,10 @@ from functools import lru_cache
 from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Stamped on every trade and signal. Bump it on ANY change to strategy, risk or LLM-prompt rules,
+# and never mix versions inside one audit (Q1 2027 = frozen rules).
+RULES_VERSION = "2027Q1-v2"   # v2: kill-zone entries + time-based exit
+
 TRADE_SYMBOLS = ["XAUUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT"]
 SYMBOL_MARKET = {"XAUUSDT": "forex", "BTCUSDT": "crypto", "ETHUSDT": "crypto", "SOLUSDT": "crypto"}
 
@@ -48,13 +52,23 @@ class Settings(BaseSettings):
     daily_loss_cap_pct: float = Field(3.0, validation_alias="DAILY_LOSS_CAP_PCT")
     start_equity: float = Field(10000.0, validation_alias="START_EQUITY")
 
+    # Session rules (New York time). Entries only inside kill zones; open trades are flattened at FLATTEN_TIMES.
+    kill_zones_enabled: bool = Field(True, validation_alias="KILL_ZONES_ENABLED")
+    kill_zones: str = Field("london:02:00-05:00,ny:07:00-10:00", validation_alias="KILL_ZONES")
+    session_symbols: str = Field("XAUUSDT", validation_alias="SESSION_SYMBOLS")   # symbols the session rules apply to
+    flatten_times: str = Field("11:30", validation_alias="FLATTEN_TIMES")   # "" disables time exits
+
     # Storage
     db_path: str = Field("data/finagent.db", validation_alias="DB_PATH")
     export_dir: str = Field("exports", validation_alias="EXPORT_DIR")
+    report_dir: str = Field("reports", validation_alias="REPORT_DIR")
 
     @property
     def live_unlocked(self) -> bool:
         return self.mode == "live" and self.live_confirm == "I_UNDERSTAND_THIS_USES_REAL_MONEY"
+
+    def session_rules_apply(self, symbol: str) -> bool:
+        return self.kill_zones_enabled and symbol in {x.strip() for x in self.session_symbols.split(",")}
 
     @property
     def news_time_list(self) -> list[str]:

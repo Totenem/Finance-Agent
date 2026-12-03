@@ -10,7 +10,7 @@ from finagent.store.db import Store
 def settings(monkeypatch):
     for k in ("PAGE_ID", "ACCESS_TOKEN", "OPEN_ROUTER_KEY", "TELEGRAM_BOT_TOKEN", "BINANCE_TESTNET_KEY"):
         monkeypatch.delenv(k, raising=False)
-    return Settings(_env_file=None, TIMEZONE="Asia/Manila", MODE="paper")
+    return Settings(_env_file=None, TIMEZONE="Asia/Manila", MODE="paper", KILL_ZONES_ENABLED="false")
 
 
 @pytest.fixture

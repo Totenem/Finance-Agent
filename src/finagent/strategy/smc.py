@@ -53,7 +53,8 @@ def detect_smc(symbol: str, df: pd.DataFrame, bias: str, tf_entry: str, tf_htf: 
                 if not targets:
                     continue
                 st = Setup(symbol, "long", entry, sl, min(targets), "smc",
-                           "sweep+displacement" + ("+fvg" if _has_fvg(df, "long") else ""), tf_entry, tf_htf, bias)
+                           "sweep+displacement" + ("+fvg" if _has_fvg(df, "long") else ""), tf_entry, tf_htf, bias,
+                           level=float(level), level_kind="swept_low", atr=float(a), setup_time=candle["time"])
                 if st.risk > 0 and st.rr >= min_rr:
                     return st
 
@@ -74,7 +75,8 @@ def detect_smc(symbol: str, df: pd.DataFrame, bias: str, tf_entry: str, tf_htf: 
                 if not targets:
                     continue
                 st = Setup(symbol, "short", entry, sl, max(targets), "smc",
-                           "sweep+displacement" + ("+fvg" if _has_fvg(df, "short") else ""), tf_entry, tf_htf, bias)
+                           "sweep+displacement" + ("+fvg" if _has_fvg(df, "short") else ""), tf_entry, tf_htf, bias,
+                           level=float(level), level_kind="swept_high", atr=float(a), setup_time=candle["time"])
                 if st.risk > 0 and st.rr >= min_rr:
                     return st
     return None

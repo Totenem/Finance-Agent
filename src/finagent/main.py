@@ -66,7 +66,7 @@ def cmd_replay(a) -> int:
     store = Store(a.db)
     total = 0.0
     for sym in TRADE_SYMBOLS:
-        r = replay(sym, s, store, a.days)
+        r = replay(sym, s, store, a.days, sessions=False if a.no_sessions else None)
         total += r["pnl"]
         print(f"{r['symbol']}: trades={r['trades']} wins={r['wins']} pnl={r['pnl']:.2f}")
     print(f"total pnl {total:.2f}; dataset: {export_table(store, 'trades', s.export_dir)}")
@@ -210,6 +210,14 @@ def cmd_stats(a) -> int:
     return 0
 
 
+def cmd_report(a) -> int:
+    e = build_engine()
+    text = e.report_job(a.period, notify=a.send)
+    from .publish.formatter import to_plain
+    print(to_plain(text))
+    return 0
+
+
 def cmd_scan(_a) -> int:
     build_engine().scan_job()
     return 0
@@ -244,6 +252,7 @@ def cli(argv: list[str] | None = None) -> int:
     r = sub.add_parser("replay")
     r.add_argument("--days", type=int, default=40)
     r.add_argument("--db", default="data/backtest.db")
+    r.add_argument("--no-sessions", action="store_true", help="ignore kill zones / time-stop (A/B comparison)")
     r.set_defaults(fn=cmd_replay)
     sub.add_parser("export").set_defaults(fn=cmd_export)
     sub.add_parser("check").set_defaults(fn=cmd_check)
@@ -258,6 +267,10 @@ def cli(argv: list[str] | None = None) -> int:
     st.add_argument("--send", action="store_true", help="also send to Telegram")
     st.set_defaults(fn=cmd_stats)
     sub.add_parser("facebook-token").set_defaults(fn=cmd_facebook_token)
+    rp = sub.add_parser("report")
+    rp.add_argument("--period", default="week", choices=["week", "month"])
+    rp.add_argument("--send", action="store_true", help="also send the headline to Telegram")
+    rp.set_defaults(fn=cmd_report)
     sub.add_parser("scan-now").set_defaults(fn=cmd_scan)
     sub.add_parser("recap-now").set_defaults(fn=cmd_recap)
     sub.add_parser("test-telegram").set_defaults(fn=cmd_test_telegram)

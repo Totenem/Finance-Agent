@@ -59,7 +59,8 @@ def _clean(text: str) -> str:
 
 def parse_feed(market: str, parsed) -> list[NewsItem]:
     out: list[NewsItem] = []
-    feed_title = _clean(getattr(parsed.feed, "title", "")) or "unknown"
+    feed_title = _clean(getattr(parsed.feed, "title", ""))
+    feed_title = re.split(r"\s*[:|]\s*", feed_title)[0].strip() or "unknown"   # "CoinDesk: Bitcoin, ..." -> "CoinDesk"
     for e in parsed.entries:
         ts = e.get("published_parsed") or e.get("updated_parsed")
         pub = datetime.fromtimestamp(mktime(ts), tz=timezone.utc) if ts else datetime.now(timezone.utc)

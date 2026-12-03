@@ -48,7 +48,8 @@ def detect_sr(symbol: str, df: pd.DataFrame, bias: str, tf_entry: str, tf_htf: s
                 targets = [x for x in levels if x > entry + tol]
                 if not targets:
                     continue
-                st = Setup(symbol, "long", entry, sl, min(targets), "sr", "support rejection", tf_entry, tf_htf, bias)
+                st = Setup(symbol, "long", entry, sl, min(targets), "sr", "support rejection", tf_entry, tf_htf, bias,
+                           level=float(lvl), level_kind="support", atr=float(a), setup_time=last["time"])
                 if st.risk > 0 and st.rr >= min_rr:
                     return st
     if bias in ("bear", "neutral"):
@@ -58,7 +59,8 @@ def detect_sr(symbol: str, df: pd.DataFrame, bias: str, tf_entry: str, tf_htf: s
                 targets = [x for x in levels if x < entry - tol]
                 if not targets:
                     continue
-                st = Setup(symbol, "short", entry, sl, max(targets), "sr", "resistance rejection", tf_entry, tf_htf, bias)
+                st = Setup(symbol, "short", entry, sl, max(targets), "sr", "resistance rejection", tf_entry, tf_htf, bias,
+                           level=float(lvl), level_kind="resistance", atr=float(a), setup_time=last["time"])
                 if st.risk > 0 and st.rr >= min_rr:
                     return st
     return None

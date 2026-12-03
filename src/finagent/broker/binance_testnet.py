@@ -113,6 +113,11 @@ class BinanceTestnet(Broker):
             self._algo(symbol, close_side, typ, round_step(px, f["tick"]))
         return OpenPosition(trade_id, symbol, side, qty, fill, sl, tp, datetime.now(timezone.utc))
 
+    def book(self, symbol: str) -> tuple[float, float]:
+        """Best (bid, ask), used to log the spread at execution."""
+        d = self._req("GET", "/fapi/v1/ticker/bookTicker", {"symbol": symbol}, signed=False)
+        return float(d["bidPrice"]), float(d["askPrice"])
+
     def price(self, symbol: str) -> float:
         return float(self._req("GET", "/fapi/v1/ticker/price", {"symbol": symbol}, signed=False)["price"])
 
