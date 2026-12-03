@@ -13,6 +13,23 @@ services:
       - ./exports:/app/exports
       - ./reports:/app/reports
 
+  # Read-only web dashboard (Django). Needs DASHBOARD_PASSWORD in .env; without it, it refuses to serve.
+  # Deliberately no env_file: it never sees the bot's API keys. Data is mounted read-only.
+  dashboard:
+    build: ./dashboard
+    container_name: finagent-dashboard
+    restart: unless-stopped
+    ports:
+      - "${DASHBOARD_PORT:-8000}:8000"
+    environment:
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-}
+      TIMEZONE: ${TIMEZONE:-Asia/Manila}
+      DB_PATH: /data/finagent.db
+      REPORT_DIR: /reports
+    volumes:
+      - ./data:/data:ro
+      - ./reports:/reports:ro
+
   # docker compose run --rm test
   test:
     build: .

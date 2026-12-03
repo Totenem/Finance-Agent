@@ -1,0 +1,30 @@
+{% extends "board/base.html" %}{% load board_extras %}
+{% block content %}
+<section class="kpis">
+  <div class="kpi"><span>Net P&amp;L</span><b class="{{ s.pnl|tone }}">{{ s.pnl|signed }}</b></div>
+  <div class="kpi"><span>Closed trades</span><b>{{ s.n }}</b><small>{{ s.wins }}W / {{ s.losses }}L</small></div>
+  <div class="kpi"><span>Win rate</span><b>{{ s.win_rate|pct }}</b></div>
+  <div class="kpi"><span>Avg R</span><b class="{{ s.avg_r|tone }}">{{ s.avg_r|signed }}</b></div>
+  <div class="kpi"><span>Profit factor</span><b>{{ s.profit_factor|num }}</b></div>
+  <div class="kpi"><span>Max drawdown</span><b class="neg">-{{ s.max_dd|num }}</b></div>
+</section>
+{% if s.n < 30 %}<p class="note">Only {{ s.n }} closed trade{{ s.n|pluralize }} in this window. Too few to conclude anything about edge.</p>{% endif %}
+<section class="grid2">
+  <div class="card"><h3>Equity curve (cumulative P&amp;L)</h3><div class="chart"><canvas id="equity"></canvas></div></div>
+  <div class="card"><h3>Daily P&amp;L</h3><div class="chart"><canvas id="daily"></canvas></div></div>
+  <div class="card"><h3>P&amp;L by symbol</h3><div class="chart"><canvas id="symbols"></canvas></div></div>
+  <div class="card"><h3>Open positions</h3>
+    {% if open %}<table><tr><th>Symbol</th><th>Side</th><th>Entry</th><th>SL</th><th>TP</th><th>Opened</th></tr>
+    {% for t in open %}<tr><td>{{ t.symbol }}</td><td>{{ t.side }}</td><td>{{ t.entry_price|num:4 }}</td><td>{{ t.sl_price|num:4 }}</td><td>{{ t.tp_price|num:4 }}</td><td>{{ t.opened_at|local }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="muted">No open trades.</p>{% endif %}</div>
+</section>
+<div class="card" style="margin-top:14px"><h3>Latest closed trades</h3>
+{% if recent %}<table><tr><th>Closed</th><th>Symbol</th><th>Side</th><th>Setup</th><th>Exit</th><th>R</th><th>P&amp;L</th></tr>
+{% for t in recent %}<tr><td>{{ t.closed_at|local }}</td><td>{{ t.symbol }}</td><td>{{ t.side }}</td><td>{{ t.strategy_tag }}</td><td>{{ t.exit_reason }}</td><td class="{{ t.r_multiple|tone }}">{{ t.r_multiple|signed }}</td><td class="{{ t.pnl_abs|tone }}">{{ t.pnl_abs|signed }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No closed trades in this window.</p>{% endif %}</div>
+{{ charts|json_script:"charts" }}
+{% endblock %}
+{% block scripts %}<script>
+const C = JSON.parse(document.getElementById("charts").textContent);
+line("equity", C.equity.labels, C.equity.values); bars("daily", C.daily.labels, C.daily.values); bars("symbols", C.symbols.labels, C.symbols.values);
+</script>{% endblock %}

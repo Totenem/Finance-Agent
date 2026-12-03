@@ -1,0 +1,3 @@
+{% extends "board/base.html" %}
+{% block content %}<div class="card"><h3>Weekly reports</h3>
+{% for n in files %}<p><a href="/reports/{{ n }}/">{{ n }}</a></p>{% empty %}<p class="muted">No reports yet. The bot writes one every Monday 08:00, or run <code>report --period week</code>.</p>{% endfor %}</div>{% endblock %}

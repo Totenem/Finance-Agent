@@ -1,0 +1,17 @@
+{% extends "board/base.html" %}{% load board_extras %}
+{% block content %}
+<div class="card"><h3>Trades <small class="muted">({{ count }}{% if count > 300 %}, showing latest 300{% endif %}) · click a row for the full context</small></h3>
+<div class="trade head"><span>Closed</span><span>Symbol</span><span>Side</span><span>Setup</span><span>Session</span><span>Regime</span><span>Exit</span><span>R</span><span>P&amp;L</span></div>
+{% for t in rows %}<details class="trade"><summary>
+  <span>{{ t.closed_at|local }}</span><span>{{ t.symbol }}</span><span>{{ t.side }}</span><span>{{ t.strategy_tag }}</span><span>{{ t.session|default:"–" }}</span><span>{{ t.regime|default:"–" }}</span><span>{{ t.exit_reason }}</span><span class="{{ t.r_multiple|tone }}">{{ t.r_multiple|signed }}</span><span class="{{ t.pnl_abs|tone }}">{{ t.pnl_abs|signed }}</span></summary>
+  <dl>
+    <dt>Setup</dt><dd>{{ t.setup_detail|default:"–" }}</dd>
+    <dt>Plan</dt><dd>entry {{ t.entry_price|num:4 }} · SL {{ t.sl_price|num:4 }} · TP {{ t.tp_price|num:4 }} · RR {{ t.rr_planned|num }}</dd>
+    <dt>Result</dt><dd>exit {{ t.exit_price|num:4 }} · {{ t.duration_min|num:0 }} min · fees {{ t.fees|num }} · MAE {{ t.mae|num }}R · MFE {{ t.mfe|num }}R</dd>
+    <dt>Execution</dt><dd>slippage {{ t.slippage_bps|num }} bps · spread {{ t.spread_bps_entry|num }} bps · exit slippage {{ t.exit_slippage_bps|num }} bps</dd>
+    <dt>News</dt><dd>{{ t.news_bias|default:"–" }} · sentiment {{ t.llm_sentiment|num }} · conf {{ t.llm_confidence|num }}<br>{{ t.catalyst_headline|default:"no catalyst recorded" }} <span class="muted">{{ t.catalyst_source|default:"" }}</span></dd>
+    <dt>LLM reason</dt><dd>{{ t.llm_reason|default:"–" }}</dd>
+    <dt>BTC</dt><dd>{{ t.btc_trend|default:"–" }} · 1h {{ t.btc_ret_1h|num }}% · structure break {{ t.btc_structure_break|default_if_none:"–" }}</dd>
+    <dt>Rules</dt><dd>{{ t.rules_version|default:"–" }} · {{ t.trade_id }}</dd>
+  </dl></details>{% empty %}<p class="muted">No trades in this window.</p>{% endfor %}
+</div>{% endblock %}

@@ -1,0 +1,30 @@
+{% load static board_extras %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finance-Agent</title><link rel="stylesheet" href="{% static 'board/style.css' %}"></head>
+<body>
+<header><div class="wrap bar">
+  <strong class="brand">Finance-Agent</strong>
+  <nav>
+    <a href="/" class="{% if page == 'overview' %}on{% endif %}">Overview</a>
+    <a href="/trades/" class="{% if page == 'trades' %}on{% endif %}">Trades</a>
+    <a href="/breakdown/" class="{% if page == 'breakdown' %}on{% endif %}">Breakdown</a>
+    <a href="/missed/" class="{% if page == 'missed' %}on{% endif %}">Missed</a>
+    <a href="/reports/" class="{% if page == 'reports' %}on{% endif %}">Reports</a>
+  </nav>
+</div></header>
+<main class="wrap">
+{% if f %}
+<form class="filters" method="get">
+  {% for p in periods %}<button name="period" value="{{ p }}" class="chip {% if f.period == p %}on{% endif %}">{{ p }}</button>{% endfor %}
+  <select name="version" onchange="this.form.submit()"><option value="">all rules versions</option>
+    {% for v in versions %}<option {% if v == f.version %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+  {% if symbols %}<select name="symbol" onchange="this.form.submit()"><option value="">all symbols</option>
+    {% for s in symbols %}<option {% if s == sym %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>{% endif %}
+</form>
+{% endif %}
+{% if nodb %}<div class="card warn">No data yet. The bot has not created its database, or it is unreadable.<br><small>{{ nodb }}</small></div>{% else %}
+{% block content %}{% endblock %}{% endif %}
+</main>
+<script src="{% static 'board/chart.umd.js' %}"></script><script src="{% static 'board/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body></html>

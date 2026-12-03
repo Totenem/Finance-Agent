@@ -1,0 +1,10 @@
+{% extends "board/base.html" %}{% load board_extras %}
+{% block content %}
+<p class="note">Setups the bot saw but did not take, and what they would have done (hypothetical, from the setup's own SL/TP). This is the evidence for whether the filters (LLM, risk, daily cap, kill zones) help or hurt.</p>
+<div class="card"><h3>By decision</h3>
+<table><tr><th>Decision</th><th>Setups</th><th>Followed up</th><th>Avg R after 4h</th><th>TP first</th><th>SL first</th><th>TP rate</th></tr>
+{% for r in table %}<tr><td>{{ r.decision }}</td><td>{{ r.n }}</td><td>{{ r.followed }}</td><td class="{{ r.avg_r4|tone }}">{{ r.avg_r4|signed }}</td><td>{{ r.tp }}</td><td>{{ r.sl }}</td><td>{{ r.tp_rate|pct }}</td></tr>{% empty %}<tr><td colspan="7" class="muted">no skipped setups yet</td></tr>{% endfor %}</table></div>
+<div class="card"><h3>Recent skipped setups</h3>
+<table><tr><th>When</th><th>Symbol</th><th>Side</th><th>Decision</th><th>Reason</th><th>R 1h</th><th>R 4h</th><th>24h result</th></tr>
+{% for r in recent %}<tr><td>{{ r.ts|local }}</td><td>{{ r.symbol }}</td><td>{{ r.side }}</td><td>{{ r.decision }}</td><td class="wrapcell">{{ r.reason|default:""|truncatechars:90 }}</td><td class="{{ r.hyp_r_1h|tone }}">{{ r.hyp_r_1h|signed }}</td><td class="{{ r.hyp_r_4h|tone }}">{{ r.hyp_r_4h|signed }}</td><td>{{ r.hyp_result|default:"pending" }}</td></tr>{% empty %}<tr><td colspan="8" class="muted">nothing here yet</td></tr>{% endfor %}</table></div>
+{% endblock %}

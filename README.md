@@ -42,6 +42,21 @@ Apply to **gold only** by default (`SESSION_SYMBOLS=XAUUSDT`); crypto trades aro
 - A/B on history: `replay --days 45` (rules on) vs `replay --days 45 --no-sessions`. The replay time-stop is approximate
   (exit at the close of the 1h candle containing the flatten time).
 
+## Web dashboard (Django)
+
+Pages: Overview (KPIs, equity curve, daily P&L, open positions), Trades (click a row for full context), Breakdown
+(P&L by symbol / strategy / session / regime / sentiment / BTC trend / exit), Missed (skipped setups and what they would
+have done), Reports (the weekly markdown files). Filters: 7d / 30d / 90d / all and rules version. Backtest rows never show.
+
+```
+# in .env: DASHBOARD_PASSWORD=<something long>   (optional DASHBOARD_PORT, default 8000)
+docker compose up -d --build dashboard      # then open http://<server-ip>:8000  (any username, that password)
+```
+
+It is a separate container: reads the SQLite file and `reports/` **read-only**, has no `env_file` (never sees API keys),
+and refuses to serve (503) if `DASHBOARD_PASSWORD` is empty. Basic auth over plain HTTP is fine on your LAN only; do not
+port-forward it to the internet without HTTPS in front.
+
 ## Telegram commands (your chat only; other chats are ignored)
 
 `/report` builds this week's markdown report on demand. `/today` `/week` `/month` `/stats` show trades, W/L/BE, win rate, P&L and average R. `/help` lists them.
