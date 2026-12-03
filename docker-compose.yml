@@ -1,0 +1,19 @@
+services:
+  bot:
+    build: .
+    container_name: finagent
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_PATH: /app/data/finagent.db
+      EXPORT_DIR: /app/exports
+    volumes:
+      - ./data:/app/data
+      - ./exports:/app/exports
+
+  # docker compose run --rm test
+  test:
+    build: .
+    profiles: ["tools"]
+    command: ["pytest", "-q"]
+    # intentionally no env_file: tests must never see real credentials
